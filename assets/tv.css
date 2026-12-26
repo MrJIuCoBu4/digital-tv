@@ -225,3 +225,59 @@ html.guide{background:transparent}
 .hero-copy .hero-actions button{height:2.8rem;padding:0 1.15rem;gap:.64rem;line-height:1.15;font-size:.95rem;letter-spacing:-.035em;font-weight:400}
 .hero-actions svg{height:1.23rem;width:1.23rem}
 .hero-copy #hero-desc{display:none}
+
+/* Square controls: active state is underline + bold, no pill buttons. */
+button,input,select,.pick-field,.country,#choice-items button{
+ border-radius:0!important
+}
+button:not(.channel),
+body button:not(.channel),
+body button:not(.channel):hover,
+body button:not(.channel):focus,
+body header nav button,
+body #group-filters button,
+body .hero-actions button,
+body .hero-actions button.secondary,
+body #choice-items button,
+body .actions button,
+body .actions button.primary,
+.country{
+ background:transparent!important;
+ box-shadow:none!important;
+ outline:none!important;
+ border:0!important;
+ border-bottom:2px solid transparent!important;
+ border-radius:0!important;
+ font-weight:400
+}
+body button.active:not(.channel),
+body #group-filters button.active,
+body header nav button.active,
+body .country.active,
+body #choice-items button.active{
+ font-weight:700!important;
+ color:#f4f7f4!important;
+ border-bottom-color:var(--accent)!important
+}
+body button:not(.channel):focus,
+body header nav button:focus,
+body #group-filters button:focus,
+body .hero-actions button:focus,
+body #choice-items button:focus,
+body .actions button:focus,
+body .country:focus,
+body .pick-field:focus{
+ outline:none!important;
+ color:var(--accent)!important;
+ border-bottom-color:var(--accent)!important
+}
+body button.active:not(.channel):focus,
+body #group-filters button.active:focus,
+body header nav button.active:focus,
+body .country.active:focus,
+body #choice-items button.active:focus{
+ font-weight:700!important
+}
+.country.active{background:transparent!important}
+.hero-actions button,.hero-copy .hero-actions button{padding-bottom:.35rem}
+#group-filters button,header nav button{padding-bottom:.42rem}

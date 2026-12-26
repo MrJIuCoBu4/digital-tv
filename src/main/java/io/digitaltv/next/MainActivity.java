@@ -32,7 +32,11 @@ public class MainActivity extends Activity {
     private int index,source;
     private String quality;
     private boolean failed;
+    private int recoveries;
+    private long lastPos=-1;
+    private int frozen;
     private final Runnable timeout=this::retry;
+    private final Runnable watchdog=this::watch;
     private final Runnable hide=()->{if(panel!=null)panel.setVisibility(View.GONE);};
 
     @Override public void onCreate(Bundle state){
@@ -135,9 +139,18 @@ public class MainActivity extends Activity {
 
         makePanel();
         DefaultHttpDataSource.Factory http=new DefaultHttpDataSource.Factory()
-            .setAllowCrossProtocolRedirects(true).setConnectTimeoutMs(6000).setReadTimeoutMs(9000);
-        player=new ExoPlayer.Builder(this).setMediaSourceFactory(new DefaultMediaSourceFactory(http))
-            .setLoadControl(new DefaultLoadControl.Builder().setBufferDurationsMs(12000,30000,1200,3000).build()).build();
+            .setUserAgent("AndroidXMedia3/1.5.1")
+            .setAllowCrossProtocolRedirects(true).setConnectTimeoutMs(15000).setReadTimeoutMs(20000);
+        player=new ExoPlayer.Builder(this).setMediaSourceFactory(new DefaultMediaSourceFactory(http).setLiveTargetOffsetMs(10000))
+            .setLoadControl(new DefaultLoadControl.Builder()
+                .setBufferDurationsMs(50000,50000,1500,2500)
+                .setPrioritizeTimeOverSizeThresholds(true)
+                .setTargetBufferBytes(32*1024*1024)
+                .build())
+            .setLivePlaybackSpeedControl(new DefaultLivePlaybackSpeedControl.Builder()
+                .setFallbackMinPlaybackSpeed(0.97f).setFallbackMaxPlaybackSpeed(1.04f).build())
+            .setWakeMode(C.WAKE_MODE_NETWORK)
+            .build();
         surface.setPlayer(player);
         player.setAudioAttributes(AudioAttributes.DEFAULT,true);
         TrackSelectionParameters.Builder params=player.getTrackSelectionParameters().buildUpon();
@@ -145,30 +158,70 @@ public class MainActivity extends Activity {
         if("hd".equals(quality))params.setMaxVideoSize(1280,720);
         player.setTrackSelectionParameters(params.build());
         player.addListener(new Player.Listener(){
-            @Override public void onPlayerError(PlaybackException error){scheduleRetry(200);}
+            @Override public void onPlayerError(PlaybackException error){
+                android.util.Log.w("DigitalTV","player error "+error.errorCode+" "+error.getMessage());
+                if(error.errorCode==PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW){recover();return;}
+                scheduleRetry(800);
+            }
             @Override public void onPlaybackStateChanged(int state){
-                if(player==null||failed)return;
-                if(state==Player.STATE_READY){ui.removeCallbacks(timeout);show();}
-                if(state==Player.STATE_BUFFERING){scheduleRetry(14500);show();}
-                if(state==Player.STATE_ENDED)scheduleRetry(300);
+                if(player==null)return;
+                if(state==Player.STATE_READY){recoveries=0;frozen=0;failed=false;ui.removeCallbacks(timeout);show();}
+                if(state==Player.STATE_BUFFERING){scheduleRetry(20000);show();}
+                if(state==Player.STATE_ENDED)scheduleRetry(400);
             }
             @Override public void onIsPlayingChanged(boolean playing){if(player!=null)show();}
         });
         screen.setKeepScreenOn(true);surface.setOnClickListener(v->{if(panel.getVisibility()==View.VISIBLE)panel.setVisibility(View.GONE);else show();});
+        ui.removeCallbacks(watchdog);ui.postDelayed(watchdog,4000);
     }
     void scheduleRetry(int delay){ui.removeCallbacks(timeout);ui.postDelayed(timeout,delay);}
     JSONObject current(){return channels.optJSONObject(index);}
     void tune(int n){
-        source=n;failed=false;ui.removeCallbacks(timeout);
+        source=n;failed=false;recoveries=0;frozen=0;lastPos=-1;ui.removeCallbacks(timeout);
         String url=current().optJSONArray("urls").optString(n);
-        MediaItem.Builder item=new MediaItem.Builder().setUri(url);
+        MediaItem.Builder item=new MediaItem.Builder().setUri(url)
+            .setLiveConfiguration(new MediaItem.LiveConfiguration.Builder()
+                .setTargetOffsetMs(10000).setMinPlaybackSpeed(0.97f).setMaxPlaybackSpeed(1.04f).build());
         if(url.contains(".m3u8"))item.setMimeType(MimeTypes.APPLICATION_M3U8);
+        else if(url.contains(".mpd"))item.setMimeType(MimeTypes.APPLICATION_MPD);
         player.setMediaItem(item.build());player.prepare();player.play();show();
     }
-    void retry(){
+    void recover(){
         if(player==null)return;
-        if(source+1<current().optJSONArray("urls").length())tune(source+1);
-        else{failed=true;player.stop();show();}
+        failed=false;
+        android.util.Log.w("DigitalTV","recover source="+source+" attempt="+recoveries);
+        player.seekToDefaultPosition();
+        player.prepare();
+        player.play();
+        show();
+        scheduleRetry(20000);
+    }
+    void retry(){
+        if(player==null||channels==null)return;
+        recoveries++;
+        if(recoveries<=2){recover();return;}
+        int count=current().optJSONArray("urls").length();
+        if(source+1<count){tune(source+1);return;}
+        failed=true;show();
+        recoveries=0;
+        ui.postDelayed(()->{if(player!=null){failed=false;tune(0);}},5000);
+    }
+    void watch(){
+        if(player==null)return;
+        if(!failed&&player.getPlayWhenReady()&&player.getPlaybackState()==Player.STATE_READY){
+            long pos=player.getCurrentPosition();
+            if(pos==lastPos)frozen++; else frozen=0;
+            lastPos=pos;
+            if(frozen>=3){
+                frozen=0;
+                if(player.isCurrentMediaItemLive()&&player.getCurrentLiveOffset()>20000)player.seekToDefaultPosition();
+                else recover();
+            }else if(player.isCurrentMediaItemLive()){
+                long offset=player.getCurrentLiveOffset();
+                if(offset!=C.TIME_UNSET&&offset>45000)player.seekToDefaultPosition();
+            }
+        }else frozen=0;
+        ui.postDelayed(watchdog,4000);
     }
     private final TextView[] controls=new TextView[6];
     private int focused=1;
@@ -228,13 +281,22 @@ public class MainActivity extends Activity {
     void paintButtons(){
         for(int i=0;i<controls.length;i++){
             TextView t=controls[i];if(t==null)continue;
-            GradientDrawable b=new GradientDrawable();b.setCornerRadius(dp(50));
-            b.setColor(Color.TRANSPARENT);
-            if(i==focused)b.setStroke(dp(1),0xffb5fa83);
-            t.setBackground(b);
+            GradientDrawable fill=new GradientDrawable();
+            fill.setColor(Color.TRANSPARENT);
+            if(i==focused){
+                GradientDrawable line=new GradientDrawable();
+                line.setColor(0xffb5fa83);
+                android.graphics.drawable.LayerDrawable layers=new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{fill,line});
+                layers.setLayerGravity(1,Gravity.BOTTOM);
+                layers.setLayerHeight(1,dp(2));
+                t.setBackground(layers);
+            }else t.setBackground(fill);
+            t.setTypeface(i==focused?bold:mono);
+            int flags=t.getPaintFlags()&~android.graphics.Paint.UNDERLINE_TEXT_FLAG;
+            t.setPaintFlags(i==focused&&t.length()>0?flags|android.graphics.Paint.UNDERLINE_TEXT_FLAG:flags);
             int[] symbols={R.drawable.action_prev,failed?R.drawable.action_repeat:player!=null&&player.getPlayWhenReady()?R.drawable.action_pause:R.drawable.action_play,R.drawable.action_next,R.drawable.action_live,R.drawable.action_source,R.drawable.action_list};
             android.graphics.drawable.Drawable icon=getDrawable(symbols[i]).mutate();int size=dp(i<3?24:18);icon.setBounds(0,0,size,size);icon.setTint(i==focused?0xffb5fa83:0xfff1f3f1);
-            t.setPadding(dp(i<3?10:12),0,dp(i<3?10:10),0);t.setCompoundDrawablePadding(dp(i<3?0:4));t.setCompoundDrawables(icon,null,null,null);t.setTextColor(i==focused?0xffb5fa83:0xfff1f3f1);
+            t.setPadding(dp(i<3?10:12),0,dp(i<3?10:10),dp(4));t.setCompoundDrawablePadding(dp(i<3?0:4));t.setCompoundDrawables(icon,null,null,null);t.setTextColor(i==focused?0xffb5fa83:0xfff1f3f1);
         }
     }
     void info(){
@@ -343,7 +405,7 @@ public class MainActivity extends Activity {
     void close(){releaseVideo(true);}
     void releaseVideo(boolean restore){
         if(player==null)return;
-        browsing=false;ui.removeCallbacks(tick);ExoPlayer old=player;player=null;ui.removeCallbacks(timeout);ui.removeCallbacks(hide);
+        browsing=false;ui.removeCallbacks(tick);ui.removeCallbacks(watchdog);ExoPlayer old=player;player=null;ui.removeCallbacks(timeout);ui.removeCallbacks(hide);
         surface.setPlayer(null);old.release();root.removeView(screen);
         screen=null;surface=null;panel=null;row=null;title=details=hint=null;spinner=null;liveBar=null;java.util.Arrays.fill(controls,null);web.setVisibility(View.VISIBLE);web.requestFocus();
         if(restore)web.evaluateJavascript("window.resumeChannel("+index+")",null);channels=null;

@@ -4,7 +4,7 @@ $adb = '.\platform-tools\adb.exe'
 $tv = '192.168.1.88:5555'
 $apk = Get-ChildItem build\outputs\apk\debug -Filter '*.apk' | Select-Object -First 1
 if (!$apk) { throw 'APK not built' }
-Copy-Item $apk.FullName .\Digital-TV-0.13.0.apk -Force
+Copy-Item $apk.FullName .\Digital-TV-0.14.0.apk -Force
 & $adb connect $tv
 & $adb -s $tv install -r $apk.FullName
 if ($LASTEXITCODE) {throw 'Install failed'}

@@ -37,3 +37,6 @@ Desktop.ini
 
 # Local preview captures (docs/preview.png is the published screenshot)
 /preview.png
+
+# Archived local drafts and exports
+/.local/
