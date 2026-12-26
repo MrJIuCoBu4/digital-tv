@@ -2,7 +2,7 @@ plugins { id 'com.android.application' version '8.7.3' }
 android {
  namespace 'io.digitaltv.next'
  compileSdk 36
- defaultConfig { minSdk 23; targetSdk 34; versionCode 14; versionName "0.14.0" }
+ defaultConfig { minSdk 23; targetSdk 34; versionCode 15; versionName "0.15.0" }
  sourceSets.main.assets.srcDirs = ['assets']
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

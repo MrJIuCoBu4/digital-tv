@@ -191,6 +191,13 @@ function places(value){
 function draft(){
  return {...Object.fromEntries(fields.map(k=>[k,$(k).value])),text:$('search-input').value.trim()}
 }
+function showRegionFlags(element,region){
+ const icons=document.createElement('span')
+ icons.className='region-flags'
+ icons.setAttribute('aria-hidden','true')
+ icons.style.backgroundPositionY=(regions.findIndex(([key])=>key===region)*100/(regions.length-1))+'%'
+ element.prepend(icons)
+}
 let returnField
 for(const id of fields){
  const select=$(id)
@@ -206,6 +213,7 @@ for(const id of fields){
       preview()
       $('choices').close()
    },'pick-'+i,i===select.selectedIndex?'active':'')))
+   if(id==='area')Array.from(items.children,(item,i)=>showRegionFlags(item,select.options[i].value))
    openDialog($('choices'),'pick-'+Math.max(0,select.selectedIndex))
    document.activeElement.scrollIntoView({block:'center'})
  },id,'pick-field')
@@ -216,7 +224,11 @@ $('choices').addEventListener('close',()=>focusKey(returnField))
 function syncChoices(){
  for(const id of fields){
   const select=$(id)
-  select.previousElementSibling.textContent=select.selectedOptions[0]?.text||'Все'
+  const trigger=select.previousElementSibling
+  trigger.textContent=select.selectedOptions[0]?.text||'Все'
+  if(id==='area')showRegionFlags(trigger,select.value)
+  trigger.classList.toggle('chosen',select.value!==Discovery.base[id])
+  trigger.setAttribute('aria-label',select.parentElement.firstChild.textContent.trim()+', '+trigger.textContent)
  }
 }
 
@@ -224,8 +236,8 @@ let previewTimer
 function preview(){
  clearTimeout(previewTimer)
  syncChoices();const found=search(draft())
- $('matches').textContent=found.length?found.slice(0,3).map(c=>c.name).join('     ·     '):'Совпадений нет. Измените условия.'
- $('apply').textContent='Показать  ·  '+found.length
+ $('matches').textContent=found.length?'Найдено каналов — '+found.length.toLocaleString('ru-RU'):'Нет совпадений'
+ $('apply').textContent='Показать каналы'
  $('apply').setAttribute('aria-disabled',String(!found.length))
 }
 function fill(f){
@@ -313,7 +325,7 @@ function directional(key){let a=document.activeElement;if(a&&['INPUT','TEXTAREA'
   let x=grid[y].indexOf(id)
   if(key==='ArrowUp'||key==='ArrowDown'){
     let dest=Math.max(0,Math.min(4,y+(key==='ArrowUp'?-1:1)))
-    if(dest===4)x=2
+    if(dest===4&&y!==4)x=$('apply').getAttribute('aria-disabled')==='true'?1:2
     return focusKey(grid[dest][Math.min(x,grid[dest].length-1)])
   }
   if(y>0)return focusKey(grid[y][Math.min(grid[y].length-1,Math.max(0,x+(key==='ArrowLeft'?-1:1)))])

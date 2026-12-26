@@ -281,3 +281,43 @@ body #choice-items button.active:focus{
 .country.active{background:transparent!important}
 .hero-actions button,.hero-copy .hero-actions button{padding-bottom:.35rem}
 #group-filters button,header nav button{padding-bottom:.42rem}
+
+/* Search and filter dialogs */
+#search-dialog{width:53rem;background:#111b17;border:0;border-radius:0}
+#finder{padding:1.75rem 2rem;gap:1.2rem}
+#finder .modal-heading{align-items:baseline;gap:1.4rem}
+#finder h2{flex:none}
+#finder #matches{margin-left:auto;color:#bcfa98;font-size:1rem;text-align:right}
+#finder #search-input{
+ height:3.15rem;padding:.55rem .7rem;font-size:1.12rem;
+ color:#f5faf6!important;
+ border:0!important;border-bottom:1px solid transparent!important;border-radius:0!important;
+ box-shadow:none!important;outline:none!important
+}
+#finder #search-input:focus{border-bottom-color:var(--accent)!important;color:var(--accent)!important}
+#finder input::placeholder{color:#acbeb4}
+#finder #options{gap:1.15rem 1.6rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+#finder #options label{color:#bbccc1;font-size:.95rem;gap:.35rem;min-width:0}
+#finder #search-input,#finder #options .pick-field{background:rgba(0,0,0,.26)!important}
+#finder .pick-field{
+ width:100%;height:2.7rem;padding:.35rem 2rem .4rem .7rem;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ display:block;text-align:left;position:relative;font-size:1.05rem
+}
+#finder .pick-field:after{position:absolute;right:.7rem;top:50%;transform:translateY(-50%)}
+#finder .pick-field.chosen{
+ font-weight:700!important;color:#f4f7f4!important;
+}
+#finder .pick-field.chosen:focus{font-weight:700!important}
+#finder .actions{gap:1.4rem;padding-top:1.15rem}
+#finder .actions button{height:2.6rem;font-size:1.02rem}
+#finder .actions #apply[aria-disabled=true]{opacity:.55}
+#choices{border:0;border-radius:0}
+#finder button:not(.channel),#choices #choice-items button{
+ border-bottom:1px solid transparent!important
+}
+#finder button:not(.channel):focus,#choices #choice-items button:focus{
+ border-bottom-color:var(--accent)!important;color:var(--accent)!important
+}
+.region-flags{display:inline-block;vertical-align:middle;width:3.85rem;height:1.1rem;margin-right:.85rem;background:url("regions.svg") no-repeat 0 0/100% 700%}
+#choices #choice-items button{padding:.62rem .15rem;border-radius:0!important}

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="112" viewBox="0 0 56 112">
+ <g fill="none" stroke="#b5fa83" stroke-width="1.3">
+  <circle cx="28" cy="8" r="7"/><ellipse cx="28" cy="8" rx="3" ry="7"/><path d="M21 8h14"/>
+ </g>
+ <!-- France, Germany -->
+ <path fill="#fff" d="M0 16h24v16H0z"/><path fill="#17459a" d="M0 16h8v16H0z"/><path fill="#ef3340" d="M16 16h8v16h-8z"/>
+ <path d="M32 16h24v16H32z"/><path fill="#d00" d="M32 21.33h24V32H32z"/><path fill="#ffce00" d="M32 26.67h24V32H32z"/>
+ <!-- Japan, Bangladesh -->
+ <path fill="white" d="M0 32h24v16H0z"/><circle fill="#bc002d" cx="12" cy="40" r="4.8"/>
+ <path fill="#006a4e" d="M32 32h24v16H32z"/><circle fill="#f42a41" cx="43" cy="40" r="5"/>
+ <!-- Jamaica, Trinidad and Tobago -->
+ <path fill="#009b3a" d="M0 48h24v16H0z"/><path d="M0 48l12 8L0 64zm24 0L12 56l12 8z"/>
+ <path stroke="#fed100" stroke-width="2.5" d="M0 49l24 14M0 63l24-14"/>
+ <path fill="#da1a35" d="M32 48h24v16H32z"/><path fill="white" d="M32 48h8l16 16h-8z"/><path d="M33.5 48h5l16 16h-5z"/>
+ <!-- Peru, Colombia -->
+ <path fill="#d91023" d="M0 64h24v16H0z"/><path fill="white" d="M8 64h8v16H8z"/>
+ <path fill="#ffcd00" d="M32 64h24v16H32z"/><path fill="#003087" d="M32 72h24v4H32z"/><path fill="#ce1126" d="M32 76h24v4H32z"/>
+ <!-- Nigeria, Mali -->
+ <path fill="#008751" d="M0 80h24v16H0z"/><path fill="white" d="M8 80h8v16H8z"/>
+ <path fill="#14b53a" d="M32 80h8v16h-8z"/><path fill="#fcd116" d="M40 80h8v16h-8z"/><path fill="#ce1126" d="M48 80h8v16h-8z"/>
+ <!-- Tonga, Samoa -->
+ <path fill="#c10000" d="M0 96h24v16H0z"/><path fill="white" d="M0 96h11v8H0z"/><path stroke="#c10000" stroke-width="2" d="M5.5 97v6M2.5 100h6"/>
+ <path fill="#ce1126" d="M32 96h24v16H32z"/><path fill="#002b7f" d="M32 96h12v8H32z"/>
+ <g fill="white"><circle cx="38" cy="97.4" r=".8"/><circle cx="35" cy="100" r=".8"/><circle cx="41" cy="99.5" r=".8"/><circle cx="39.5" cy="101" r=".5"/><circle cx="38" cy="102.7" r=".9"/></g>
+</svg>

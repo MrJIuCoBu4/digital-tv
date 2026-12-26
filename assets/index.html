@@ -23,10 +23,10 @@
   </section>
 </main>
 </div>
-<dialog id="settings"><form method="dialog" class="modal"><div class="modal-heading"><div><h2>Настройки</h2><p>Источники и качество трансляций</p></div><button value="close" class="icon-btn" data-key="settings-close">×</button></div><label>Качество видео<select id="quality" data-key="quality"><option value="auto">Авто</option><option value="economy">Эконом — до 1 Мбит/с</option><option value="hd">До 720p</option></select></label><p class="muted">Ограничение применяется к адаптивным потокам. Для фиксированного качества экономия не гарантирована.</p><button type="button" class="primary" id="refresh" data-key="refresh">Вернуть проверенный каталог</button><div class="separator"></div><label>Свой открытый M3U-плейлист<input id="playlist-url" data-key="playlist-url" type="url" placeholder="https://example.com/playlist.m3u"></label><button type="button" id="import" data-key="import">Импортировать M3U</button><button type="button" id="clear-playlist" data-key="clear-playlist">Удалить импортированные каналы</button><p class="muted" id="settings-status" aria-live="polite"></p><small>Digital TV 0.14 · источники: IPTV-org, импорт пользователя. Без собственного вещания и обхода ограничений.</small></form></dialog>
-<dialog id="search-dialog">
+<dialog id="settings"><form method="dialog" class="modal"><div class="modal-heading"><div><h2>Настройки</h2><p>Источники и качество трансляций</p></div><button value="close" class="icon-btn" data-key="settings-close">×</button></div><label>Качество видео<select id="quality" data-key="quality"><option value="auto">Авто</option><option value="economy">Эконом — до 1 Мбит/с</option><option value="hd">До 720p</option></select></label><p class="muted">Ограничение применяется к адаптивным потокам. Для фиксированного качества экономия не гарантирована.</p><button type="button" class="primary" id="refresh" data-key="refresh">Вернуть проверенный каталог</button><div class="separator"></div><label>Свой открытый M3U-плейлист<input id="playlist-url" data-key="playlist-url" type="url" placeholder="https://example.com/playlist.m3u"></label><button type="button" id="import" data-key="import">Импортировать M3U</button><button type="button" id="clear-playlist" data-key="clear-playlist">Удалить импортированные каналы</button><p class="muted" id="settings-status" aria-live="polite"></p><small>Digital TV 0.15 · источники: IPTV-org, импорт пользователя. Без собственного вещания и обхода ограничений.</small></form></dialog>
+<dialog id="search-dialog" aria-labelledby="finder-title">
  <form method="dialog" class="modal" id="finder">
-  <div class="modal-heading"><h2>Поиск и фильтры</h2></div>
+  <div class="modal-heading"><h2 id="finder-title">Поиск каналов</h2><div id="matches" role="status"></div></div>
   <input id="search-input" data-key="search-input" autocomplete="off" placeholder="Канал, страна или жанр" aria-label="Поиск">
   <div id="options">
    <label>Регион<select id="area" data-key="area"></select></label>
@@ -36,7 +36,6 @@
    <label>Подборка<select id="collection" data-key="collection"><option value="">Все каналы</option><option value="saved">Избранное</option><option value="recent">Недавно открытые</option><option value="backup">С резервным потоком</option></select></label>
    <label>Сортировка<select id="sort" data-key="sort"><option value="">По умолчанию</option><option value="name">По названию</option><option value="country">По стране</option><option value="quality">По разрешению</option></select></label>
   </div>
-  <div id="matches" aria-live="polite"></div>
   <div class="actions"><button type="button" id="cancel" data-key="search-close">Отмена</button><button type="button" id="clear" data-key="clear">Сбросить</button><button type="button" id="apply" class="primary" data-key="search-submit">Показать</button></div>
  </form>
 </dialog>
