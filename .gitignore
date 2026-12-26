@@ -1,0 +1,39 @@
+# Android / Gradle
+.gradle/
+.gradle-next/
+build/
+local.properties
+*.apk
+*.ap_
+*.aab
+
+# Local SDK / platform tools
+platform-tools/
+android-tools.zip
+
+# Probe logs and generated reports
+*.jsonl
+*.log
+channels.csv
+
+# Version backups from iterative patches
+*.v[0-9]
+*.v[0-9][0-9]
+*.bak
+MainActivity.java.v*
+index.html.v*
+app.js.v*
+tv.css.v*
+build.gradle.v*
+install.ps1.v*
+
+# OS / editor
+Thumbs.db
+Desktop.ini
+.DS_Store
+.idea/
+*.iml
+.vscode/
+
+# Local preview captures (docs/preview.png is the published screenshot)
+/preview.png

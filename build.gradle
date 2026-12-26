@@ -1,0 +1,19 @@
+plugins { id 'com.android.application' version '8.7.3' }
+android {
+ namespace 'io.digitaltv.next'
+ compileSdk 36
+ defaultConfig { minSdk 23; targetSdk 34; versionCode 13; versionName "0.13.0" }
+ sourceSets.main.assets.srcDirs = ['assets']
+ compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+ implementation 'androidx.media3:media3-exoplayer:1.5.1'
+ implementation 'androidx.media3:media3-exoplayer-hls:1.5.1'
+ implementation 'androidx.media3:media3-exoplayer-dash:1.5.1'
+ implementation 'androidx.media3:media3-ui:1.5.1'
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+
+
+
