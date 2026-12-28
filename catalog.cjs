@@ -11,6 +11,6 @@ for(const x of [...window.DIGITALTV_SEED,...channels]){
  else c.urls=[...new Set([c.url,...c.urls||[],x.url,...x.urls||[]])]
 }
 const rows=[...result.values()]
-console.log(rows.length,new Set(rows.map(x=>x.country)).size,rows.filter(x=>x.urls?.length>1).length,rows.filter(x=>x.country==='TD').map(c=>c.name))
+console.log(rows.length,'channels',new Set(rows.map(x=>x.country)).size,'countries')
 fs.writeFileSync('assets/catalog.js','window.DIGITALTV_SEED='+JSON.stringify(rows)+';')
 

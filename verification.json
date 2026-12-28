@@ -1,11 +1,14 @@
 {
-  "channels": 5702,
-  "countries": 163,
-  "unique": 11473,
-  "checked": 11473,
+  "channels": 4649,
+  "countries": 159,
+  "unique": 4682,
+  "checked": 5751,
   "pending": 0,
-  "good": 5751,
-  "disabled": 5722,
-  "recovered": 3589,
-  "genres": 30
+  "good": 5176,
+  "disabled": 575,
+  "logos": 4732,
+  "droppedLogo": 524,
+  "droppedStream": 529,
+  "renamed": 319,
+  "genres": 29
 }

@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="ru">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="dark"><title>Digital TV</title><link rel="stylesheet" href="glass.css"><link rel="stylesheet" href="tv.css"></head>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Digital TV</title>
+<link rel="stylesheet" href="tv.css">
+</head>
 <body>
 <div id="app">
 <header>
@@ -8,14 +14,16 @@
   <nav id="nav" aria-label="Разделы"></nav>
   <div class="clocks"><div class="clock"><b id="local">--:--</b><span id="here">Местное</span></div><div class="clock" id="away"><b id="time">--:--</b><span id="date"></span></div></div>
 </header>
-<main><aside><div id="places"></div></aside>
-  
-<section class="content" id="content">
+<main>
+  <aside><div id="places"></div></aside>
+  <section class="content" id="content">
     <div class="hero" id="hero">
       <canvas id="earth" aria-label="Интерактивный глобус"></canvas>
-      <div class="hero-copy"><div class="eyebrow"><span class="dot"></span><span id="hero-kicker">ПРЯМОЙ ЭФИР</span></div><div class="identity"><span id="live-logo"></span><h1 id="hero-title">Мир без границ</h1><div class="hero-meta" id="hero-meta"><span id="origin"></span><span id="format"></span></div></div><p id="hero-desc">Телевидение со всей планеты.</p><div class="hero-actions"><button class="primary" id="play" data-key="play">▶  Смотреть</button><button id="favorite" class="secondary" data-key="favorite" aria-label="Добавить в избранное">☆ Избранное</button></div></div>
-      <div class="earth-label" id="earth-label"></div>
-      <div class="coordinates" id="coordinates"></div>
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="dot"></span><span id="hero-kicker">ПРЯМОЙ ЭФИР</span></div>
+        <div class="identity"><span id="live-logo"></span><h1 id="hero-title">Мир без границ</h1><div class="hero-meta" id="hero-meta"><span id="origin"></span><span id="format"></span></div></div>
+        <div class="hero-actions"><button class="primary" id="play" data-key="play">Смотреть</button><button id="favorite" class="secondary" data-key="favorite" aria-label="Добавить в избранное">Избранное</button></div>
+      </div>
     </div>
     <div class="browse-tools" id="browse-tools"><div><h2 id="list-title">Телеканалы</h2><p id="list-subtitle"></p></div><div id="group-filters"></div></div>
     <div class="channel-scroll" id="channel-scroll"><div class="channels" id="channels"></div><div id="empty" hidden>Нет каналов в этой подборке.</div></div>
@@ -23,25 +31,30 @@
   </section>
 </main>
 </div>
-<dialog id="settings"><form method="dialog" class="modal"><div class="modal-heading"><div><h2>Настройки</h2><p>Источники и качество трансляций</p></div><button value="close" class="icon-btn" data-key="settings-close">×</button></div><label>Качество видео<select id="quality" data-key="quality"><option value="auto">Авто</option><option value="economy">Эконом — до 1 Мбит/с</option><option value="hd">До 720p</option></select></label><p class="muted">Ограничение применяется к адаптивным потокам. Для фиксированного качества экономия не гарантирована.</p><button type="button" class="primary" id="refresh" data-key="refresh">Вернуть проверенный каталог</button><div class="separator"></div><label>Свой открытый M3U-плейлист<input id="playlist-url" data-key="playlist-url" type="url" placeholder="https://example.com/playlist.m3u"></label><button type="button" id="import" data-key="import">Импортировать M3U</button><button type="button" id="clear-playlist" data-key="clear-playlist">Удалить импортированные каналы</button><p class="muted" id="settings-status" aria-live="polite"></p><small>Digital TV 0.15 · источники: IPTV-org, импорт пользователя. Без собственного вещания и обхода ограничений.</small></form></dialog>
+<dialog id="settings"><form method="dialog" class="modal"><div class="modal-heading"><div><h2>Настройки</h2><p>Источники и качество трансляций</p></div><button value="close" class="icon-btn" data-key="settings-close">×</button></div><label>Качество видео<select id="quality"><option value="auto">Авто</option><option value="economy">Эконом — до 1 Мбит/с</option><option value="hd">До 720p</option></select></label><p class="muted">Ограничение применяется к адаптивным потокам. Для фиксированного качества экономия не гарантирована.</p><button type="button" class="primary" id="refresh" data-key="refresh">Вернуть проверенный каталог</button><div class="separator"></div><label>Свой открытый M3U-плейлист<input id="playlist-url" data-key="playlist-url" type="url" placeholder="https://example.com/playlist.m3u"></label><button type="button" id="import" data-key="import">Импортировать M3U</button><button type="button" id="clear-playlist" data-key="clear-playlist">Удалить импортированные каналы</button><p class="muted" id="settings-status" aria-live="polite"></p><small>Digital TV 0.15 · источники: IPTV-org, импорт пользователя. Без собственного вещания и обхода ограничений.</small></form></dialog>
 <dialog id="search-dialog" aria-labelledby="finder-title">
  <form method="dialog" class="modal" id="finder">
   <div class="modal-heading"><h2 id="finder-title">Поиск каналов</h2><div id="matches" role="status"></div></div>
   <input id="search-input" data-key="search-input" autocomplete="off" placeholder="Канал, страна или жанр" aria-label="Поиск">
   <div id="options">
-   <label>Регион<select id="area" data-key="area"></select></label>
-   <label>Страна<select id="place" data-key="place"></select></label>
-   <label>Жанр<select id="genre" data-key="genre"></select></label>
-   <label>Разрешение в плейлисте<select id="definition" data-key="definition"><option value="">Любое</option><option value="720">От 720p</option><option value="1080">От 1080p</option><option value="2160">От 2160p</option></select></label>
-   <label>Подборка<select id="collection" data-key="collection"><option value="">Все каналы</option><option value="saved">Избранное</option><option value="recent">Недавно открытые</option><option value="backup">С резервным потоком</option></select></label>
-   <label>Сортировка<select id="sort" data-key="sort"><option value="">По умолчанию</option><option value="name">По названию</option><option value="country">По стране</option><option value="quality">По разрешению</option></select></label>
+   <label>Регион<select id="area"></select></label>
+   <label>Страна<select id="place"></select></label>
+   <label>Жанр<select id="genre"></select></label>
+   <label>Разрешение в плейлисте<select id="definition"><option value="">Любое</option><option value="720">От 720p</option><option value="1080">От 1080p</option><option value="2160">От 2160p</option></select></label>
+   <label>Подборка<select id="collection"><option value="">Все каналы</option><option value="saved">Избранное</option><option value="recent">Недавно открытые</option><option value="backup">С резервным потоком</option></select></label>
+   <label>Сортировка<select id="sort"><option value="">По умолчанию</option><option value="name">По названию</option><option value="country">По стране</option><option value="quality">По разрешению</option></select></label>
   </div>
   <div class="actions"><button type="button" id="cancel" data-key="search-close">Отмена</button><button type="button" id="clear" data-key="clear">Сбросить</button><button type="button" id="apply" class="primary" data-key="search-submit">Показать</button></div>
  </form>
 </dialog>
-
 <dialog id="browser-player"><div class="modal player-modal"><div class="modal-heading"><div><h2 id="browser-title"></h2><p id="browser-status"></p></div><button id="close-player" data-key="close-player" class="icon-btn">×</button></div><video id="preview-video" controls autoplay playsinline></video><p class="muted">В браузере HLS работает только при наличии встроенной поддержки. На телевизоре поток воспроизводит Media3.</p><button id="browser-open" data-key="browser-open">Открыть URL потока в новой вкладке</button></div></dialog>
-<dialog id="choices"><h2 id="choice-heading"></h2><div id="choice-items"></div></dialog><div id="toast" role="status"></div>
-<script src="world.js"></script><script src="catalog.js"></script><script src="logos.js"></script><script src="globe.js"></script><script src="zones.js"></script><script src="discovery.js"></script><script src="app.js"></script>
-</body></html>
-
+<dialog id="choices"><h2 id="choice-heading"></h2><div id="choice-items"></div></dialog>
+<div id="toast" role="status"></div>
+<script src="world.js"></script>
+<script src="catalog.js"></script>
+<script src="globe.js"></script>
+<script src="zones.js"></script>
+<script src="discovery.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

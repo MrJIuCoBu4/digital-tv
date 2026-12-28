@@ -1,11 +1,15 @@
 process.env.UV_THREADPOOL_SIZE='20'
 const fs=require('fs')
-global.window=global;require('./original.cjs')
+require('dns').setDefaultResultOrder('ipv4first')
+global.window=global
+require('./assets/catalog.js')
 const urls=[...new Set(DIGITALTV_SEED.flatMap(c=>c.urls||[c.url]))]
-const log='checks.jsonl',seen=new Map()
+const log='live-checks.jsonl'
+const second='live-second.jsonl'
+const seen=new Map()
 if(fs.existsSync(log))for(let l of fs.readFileSync(log,'utf8').split('\n'))if(l)try{let x=JSON.parse(l);seen.set(x.u,x)}catch{}
 const retry=process.argv.includes('--retry')
-if(retry&&fs.existsSync('second.jsonl'))for(const l of fs.readFileSync('second.jsonl','utf8').trim().split('\n'))if(l){const x=JSON.parse(l);seen.set(x.u,x)}
+if(retry&&fs.existsSync(second))for(const l of fs.readFileSync(second,'utf8').trim().split('\n'))if(l){const x=JSON.parse(l);seen.set(x.u,x)}
 function safe(u){
  let v=new URL(u),h=v.hostname
  if(!/^https?:$/.test(v.protocol)||v.username||v.password||/^(localhost$|127\.|10\.|0\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[)|\.(local|internal)$/i.test(h))throw Error('restricted')
@@ -76,7 +80,7 @@ const grouped=new Map()
 for(const u of urls){
  let prior=seen.get(u)
  if(retry&&!prior)continue
- if(prior&&(!retry||prior.ok||prior.retry||/^HTTP (403|404|401|410|451|429)$|restricted/.test(prior.error)))continue
+ if(prior&&(!retry||prior.ok||/^HTTP (403|404|401|410|451)$|restricted/.test(prior.error)))continue
  const h=new URL(u).hostname
  if(!grouped.has(h))grouped.set(h,{n:0,q:[]})
  grouped.get(h).q.push(u)
@@ -90,7 +94,7 @@ function pump(){
   const g=groups[i],u=g.q.pop();if(!g.q.length)groups.splice(i,1)
   g.n++;running++
   probe(u).catch(e=>({ok:false,error:e.cause?.code||e.message})).then(x=>{
-   fs.appendFileSync(retry?'second.jsonl':log,JSON.stringify({u,...x,retry,time:Date.now()})+'\n')
+   fs.appendFileSync(retry?second:log,JSON.stringify({u,...x,retry,time:Date.now()})+'\n')
    g.n--;running--;done++
    if(done%250===0||done===total)console.log(done,total)
    setImmediate(pump)

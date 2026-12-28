@@ -275,8 +275,6 @@ public class MainActivity extends Activity {
         screen.addView(panel,new FrameLayout.LayoutParams(-1,-1));
         panel.setOnClickListener(v->panel.setVisibility(View.GONE));
         focused=1;
-
-
     }
     void paintButtons(){
         for(int i=0;i<controls.length;i++){
@@ -399,8 +397,6 @@ public class MainActivity extends Activity {
         }
         return true;
     }
-
-
 
     void close(){releaseVideo(true);}
     void releaseVideo(boolean restore){

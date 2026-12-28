@@ -2,7 +2,7 @@ const assert=require('node:assert')
 global.window=global;require('./assets/world.js');require('./assets/catalog.js');require('./assets/globe.js')
 const rows=DIGITALTV_SEED
 assert.equal(new Set(rows.map(c=>c.id)).size,rows.length)
-assert(rows.every(c=>c.name&&c.url&&c.group&&/^https?:/.test(c.url)))
+assert(rows.every(c=>c.name&&c.url&&c.group&&/^https?:/.test(c.url)&&String(c.logo||'').startsWith('https://')))
 global.devicePixelRatio=1.5;global.addEventListener=()=>{}
 let points=0,frames=0
 const noop=()=>{}
